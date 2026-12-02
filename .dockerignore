@@ -1,0 +1,16 @@
+venv/
+.venv/
+.venv-ci/
+data/
+reports/
+tests/
+docs/
+ci/
+jenkins/
+monitoring/
+scripts/
+correccion/
+.git/
+.github/
+.env
+*.md

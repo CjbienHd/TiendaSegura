@@ -1,0 +1,14 @@
+configuration-as-code
+workflow-aggregator
+workflow-multibranch
+pipeline-stage-view
+pipeline-graph-view
+git
+github-branch-source
+credentials
+credentials-binding
+plain-credentials
+htmlpublisher
+junit
+timestamper
+ws-cleanup

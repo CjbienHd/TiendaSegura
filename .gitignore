@@ -1,0 +1,11 @@
+venv/
+.venv/
+.venv-ci/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+reports/
+.env
+.app.env
+correccion/

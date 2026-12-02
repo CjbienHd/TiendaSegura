@@ -1,0 +1,53 @@
+# Reglas de alerta para incidentes de seguridad y disponibilidad
+groups:
+  - name: tiendasegura-seguridad
+    rules:
+      - alert: TiendaSeguraCaida
+        expr: up{job="tiendasegura"} == 0
+        for: 30s
+        labels: {severity: critical}
+        annotations:
+          summary: "TiendaSegura no responde"
+          description: "Prometheus no puede obtener métricas de la app hace más de 30 s."
+
+      - alert: PosibleFuerzaBrutaLogin
+        expr: increase(tiendasegura_login_fallido_total[2m]) > 5
+        labels: {severity: warning}
+        annotations:
+          summary: "Muchos logins fallidos"
+          description: "Más de 5 logins fallidos en 2 minutos: posible ataque de fuerza bruta."
+
+      - alert: LoginBloqueadoPorRateLimit
+        expr: sum(increase(tiendasegura_evento_seguridad_total{tipo="login_bloqueado"}[2m])) > 0
+        labels: {severity: warning}
+        annotations:
+          summary: "Bloqueo anti fuerza bruta activado"
+          description: "La app bloqueó intentos de login por exceso de fallos."
+
+      - alert: PatronesDeAtaqueDetectados
+        expr: sum(increase(tiendasegura_evento_seguridad_total{tipo=~"patron_.*"}[2m])) > 5
+        labels: {severity: warning}
+        annotations:
+          summary: "Patrones de ataque en peticiones"
+          description: "Se detectaron payloads de SQLi/XSS/traversal/inyección de comandos (posible escaneo o ataque)."
+
+      - alert: AccesosNoAutorizados
+        expr: sum(increase(tiendasegura_evento_seguridad_total{tipo=~"acceso_denegado|idor_bloqueado|acceso_no_autenticado|csrf_invalido|ssrf_bloqueado|path_traversal|host_invalido|deserializacion_rechazada"}[2m])) > 5
+        labels: {severity: warning}
+        annotations:
+          summary: "Intentos de acceso no autorizado"
+          description: "Múltiples peticiones bloqueadas por controles de seguridad en 2 minutos."
+
+      - alert: PosibleEscaneo404
+        expr: sum(increase(flask_http_request_total{status="404"}[2m])) > 20
+        labels: {severity: info}
+        annotations:
+          summary: "Muchas respuestas 404"
+          description: "Más de 20 recursos inexistentes solicitados en 2 minutos: posible escaneo de directorios."
+
+      - alert: ErroresServidor5xx
+        expr: sum(increase(flask_http_request_total{status=~"5.."}[2m])) > 5
+        labels: {severity: warning}
+        annotations:
+          summary: "Errores 5xx"
+          description: "La app está devolviendo errores internos (entradas maliciosas no controladas)."
