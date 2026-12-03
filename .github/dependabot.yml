@@ -1,0 +1,41 @@
+# Dependabot - gestión automática de dependencias y actualizaciones de seguridad
+# Revisa requirements*.txt (pip) y las imágenes base de los Dockerfile, y abre
+# pull requests. Cada PR crea una rama que el pipeline Multibranch de Jenkins
+# construye y verifica (pip-audit, Bandit, tests y ZAP) antes de hacer merge.
+version: 2
+updates:
+  - package-ecosystem: "pip"
+    directory: "/"
+    schedule:
+      interval: "daily"
+      time: "09:00"
+      timezone: "America/Santiago"
+    open-pull-requests-limit: 10
+    labels: ["dependencias", "seguridad"]
+    commit-message:
+      prefix: "deps"
+      include: "scope"
+    groups:
+      # Agrupa en un solo PR para que el pipeline valide todas las versiones juntas
+      python-seguridad:
+        applies-to: security-updates
+        patterns: ["*"]
+      python-versiones:
+        applies-to: version-updates
+        patterns: ["*"]
+
+  - package-ecosystem: "docker"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencias", "docker"]
+    commit-message:
+      prefix: "docker"
+
+  - package-ecosystem: "docker"
+    directory: "/jenkins"
+    schedule:
+      interval: "weekly"
+    labels: ["dependencias", "docker"]
+    commit-message:
+      prefix: "docker"
